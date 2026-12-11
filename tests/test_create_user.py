@@ -27,7 +27,7 @@ class TestCreateUser:
 
 
     @allure.title("Создание пользователя, который уже зарегистрирован")
-    def test_create_existing_user(self, user_data, cleanup_user):
+    def test_create_existing_user(self, user_data):
             payload = {
                 "email": user_data["email"],
                 "password": user_data["password"],
