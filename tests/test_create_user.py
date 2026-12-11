@@ -1,7 +1,7 @@
 import pytest
 import allure
 from helpers import generate_user_data
-from api_client import register_user
+from api_client import register_user, login_user
 from data import TestData
 
 
@@ -10,7 +10,7 @@ from data import TestData
 class TestCreateUser:
 
     @allure.title("Создание уникального пользователя")
-    def test_create_unique_user(self):
+    def test_create_unique_user(self, cleanup_user):
         email, password, name = generate_user_data()
         payload = {
             "email": email,
@@ -22,9 +22,12 @@ class TestCreateUser:
         assert response.status_code == 200
         assert response.json()["success"] is True
 
+        login_res = login_user({"email": email, "password": password})
+        cleanup_user.append(login_res.json().get("accessToken"))
+
 
     @allure.title("Создание пользователя, который уже зарегистрирован")
-    def test_create_existing_user(self, user_data):
+    def test_create_existing_user(self, user_data, cleanup_user):
             payload = {
                 "email": user_data["email"],
                 "password": user_data["password"],
